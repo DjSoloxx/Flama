@@ -5,7 +5,7 @@ import { useStore } from '../lib/store'
 import { DAY_LETTERS, DAY_NAMES, addDays, dateKey, diffDays, fmtShort, weekStart, weekdayIdx } from '../lib/dates'
 import { KIND_LABEL, buildSession, completedCount, kindAt, planReasons, testDue, trainingDays, weightPlan } from '../lib/engine'
 import { Btn, Header, Sheet } from '../components/ui'
-import { BY_ID } from '../data/exercises'
+import { ExerciseList } from '../components/ExerciseList'
 import type { Session, SessionKind } from '../lib/types'
 
 const KIcon = ({ k, size = 22 }: { k: SessionKind; size?: number }) => (k === 'cardio' ? <HeartPulse size={size} strokeWidth={1.5} /> : k === 'core' ? <Target size={size} strokeWidth={1.5} /> : <Dumbbell size={size} strokeWidth={1.5} />)
@@ -115,12 +115,7 @@ export default function Plan() {
         {sheet && (
           <div>
             <p className="text-mut text-[14px] mb-4">{sheet.sess.minutes} min · {sheet.sess.subtitle}{sheet.k > k ? ' · Puede ajustarse según cómo vayas' : ''}</p>
-            {sheet.sess.steps.filter((x, i, a) => a.findIndex((y) => y.exId === x.exId && y.phase === x.phase) === i).map((st, i) => (
-              <div key={i} className="flex justify-between py-2.5 border-b border-line text-[14px]">
-                <span>{BY_ID[st.exId].name}</span>
-                <span className="text-mut tnum">{st.phase === 'main' ? (st.mode === 'reps' ? `${st.sets}×${st.reps}` : `${st.sets}×${st.secs} s`) : st.phase === 'warm' ? 'Calent.' : 'Estirar'}</span>
-              </div>
-            ))}
+            <ExerciseList steps={sheet.sess.steps} />
             {sheet.current && <div className="mt-5"><Btn onClick={() => nav('/sesion', { state: { session: sheet.sess } })}>Empezar ahora</Btn></div>}
           </div>
         )}

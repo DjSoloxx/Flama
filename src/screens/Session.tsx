@@ -9,6 +9,7 @@ import { beep, speak, stopSpeech, unlockAudio } from '../lib/audio'
 import { finishSession, substitute } from '../lib/actions'
 import { Btn, Ring, Toast, useToast } from '../components/ui'
 import { ExerciseAnim } from '../components/ExerciseAnim'
+import { ExerciseSheet, dose } from '../components/ExerciseList'
 
 const NUM = ['', 'uno', 'dos', 'tres']
 const PHASE = { warm: 'Calentamiento', main: 'Bloque principal', cool: 'Vuelta a la calma' }
@@ -32,6 +33,7 @@ function Runner({ initial }: { initial: Session }) {
   const [paused, setPaused] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [toast, setToast] = useToast()
+  const [detail, setDetail] = useState<string | null>(null)
   const done = useRef<LogEx[]>([])
   const active = useRef(0)
   const lastSec = useRef(-1)
@@ -133,18 +135,19 @@ function Runner({ initial }: { initial: Session }) {
         <div className="flex-1 overflow-auto max-w-md mx-auto w-full pt-4">
           <div className="text-[11px] tracking-[0.12em] uppercase text-[#8B95A7] font-semibold">{sess.minutes} min · {names.length} ejercicios</div>
           <h1 className="display text-[36px] leading-[1.05] mt-2">{sess.title}</h1>
-          <p className="text-[#8B95A7] mt-2">{sess.subtitle}</p>
+          <p className="text-[#8B95A7] mt-2">{sess.subtitle} · toca un ejercicio para ver cómo se hace</p>
           <div className="mt-6 space-y-2">
             {steps.filter((s, i, a) => a.findIndex((x) => x.exId === s.exId && x.phase === s.phase) === i).map((s, i) => (
-              <div key={i} className="flex items-center justify-between py-3 border-b border-white/5">
-                <span className="text-[15px]">{BY_ID[s.exId].name}</span>
-                <span className="text-[13px] text-[#8B95A7] tnum">{PHASE[s.phase]}{s.phase === 'main' ? ` · ${s.mode === 'reps' ? `${s.reps} rep` : `${s.secs} s`}` : ''}</span>
-              </div>
+              <button key={i} onClick={() => setDetail(s.exId)} className="w-full flex items-center gap-3 py-2 border-b border-white/5 text-left">
+                <div className="rounded-xl shrink-0 grid place-items-center overflow-hidden" style={{ background: 'rgba(255,255,255,.05)', width: 84, height: 56 }}><ExerciseAnim anim={BY_ID[s.exId].anim} size={92} /></div>
+                <div className="flex-1"><div className="text-[15px] font-medium">{BY_ID[s.exId].name}</div><div className="text-[12.5px] text-[#8B95A7] tnum">{PHASE[s.phase]} · {dose(s)}</div></div>
+              </button>
             ))}
           </div>
           {sess.why.map((w, i) => <p key={i} className="text-[13px] text-[#8B95A7] mt-4">{w}</p>)}
         </div>
         <div className="max-w-md mx-auto w-full pt-3"><Btn onClick={() => { unlockAudio(); setStarted(true) }}>Empezar</Btn></div>
+        <ExerciseSheet id={detail} onClose={() => setDetail(null)} onOpen={setDetail} />
       </div>
     )
   }

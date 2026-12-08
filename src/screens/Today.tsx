@@ -7,7 +7,9 @@ import { KIND_LABEL, examInfo, testDue, todayPlan } from '../lib/engine'
 import { buildSession } from '../lib/engine'
 import { currentStreak, greeting, levelInfo, streakActiveToday, totalXp, xpOn } from '../lib/game'
 import { BY_ID } from '../data/exercises'
-import { Btn, CountUp, Flame, Ring, Toggle } from '../components/ui'
+import { Btn, CountUp, Flame, Ring, Sheet, Toggle } from '../components/ui'
+import { ExerciseList } from '../components/ExerciseList'
+import { useState } from 'react'
 import { InstallHint } from '../components/InstallHint'
 import type { Session } from '../lib/types'
 
@@ -30,6 +32,7 @@ export default function Today() {
   const sess = tp.session
   const mainEx = sess.exercises.filter((id, i, a) => a.indexOf(id) === i && sess.steps.some((st) => st.exId === id && st.phase === 'main')).slice(0, 4)
   const due = testDue(s, today)
+  const [list, setList] = useState(false)
 
   const label = tp.mode === 'pausa' ? (exam.isDay ? 'Hoy es tu examen' : 'Mañana es tu examen') : tp.mode === 'done' ? 'Hecho por hoy' : tp.mode === 'rest' ? 'Día de descanso activo' : 'Sesión de hoy'
 
@@ -100,6 +103,7 @@ export default function Today() {
             <div className="mt-4 space-y-1.5">
               {mainEx.map((id) => <div key={id} className="text-[14px] text-mut flex items-center gap-2"><span className="w-1 h-1 rounded-full bg-skyt" />{BY_ID[id].name}</div>)}
             </div>
+            <button onClick={() => setList(true)} className="mt-3 text-skyt text-[14px] font-semibold">Ver los {sess.exercises.length} ejercicios con imágenes →</button>
             {sess.why.length > 0 && <p className="text-[12.5px] text-mut mt-4 leading-snug">{sess.why[0]}</p>}
             <div className="mt-5 space-y-2.5">
               <Btn onClick={() => start(sess)}>{tp.mode === 'pausa' ? 'Empezar pausa activa' : 'Empezar sesión'}</Btn>
@@ -138,6 +142,10 @@ export default function Today() {
           ))}
         </div>
       </div>
+      <Sheet open={list} onClose={() => setList(false)} title={sess.title}>
+        <p className="text-mut text-[14px] mb-4">{sess.minutes} min · {sess.subtitle}. Toca un ejercicio para ver cómo se hace.</p>
+        <ExerciseList steps={sess.steps} />
+      </Sheet>
     </div>
   )
 }

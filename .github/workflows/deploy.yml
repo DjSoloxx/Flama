@@ -25,6 +25,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Compilar Acorde en dist/acorde
+        run: |
+          cd acorde
+          npm ci
+          npm run build
+          mv dist ../dist/acorde
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

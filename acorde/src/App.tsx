@@ -9,9 +9,11 @@ import { Settings } from './screens/Settings'
 import { findSong, useSongs, type Song } from './lib/store'
 import * as sp from './lib/spotify'
 import { fetchLyrics, type LyricLine } from './lib/lyrics'
+import { Detector } from './Detector'
+import { Icon } from './Icon'
 
 type Tab = 'now' | 'lib' | 'listen' | 'tuner' | 'chords' | 'cfg'
-const TABS: [Tab, string, string][] = [['now', '♪', 'Suena'], ['lib', '☰', 'Canciones'], ['listen', '◉', 'Escuchar'], ['tuner', '≈', 'Afinar'], ['chords', '♯', 'Acordes'], ['cfg', '⚙', 'Spotify']]
+const TABS: [Tab, string, string][] = [['now', 'now', 'Suena'], ['lib', 'list', 'Canciones'], ['listen', 'mic', 'Escuchar'], ['tuner', 'tuner', 'Afinar'], ['chords', 'chords', 'Acordes'], ['cfg', 'cfg', 'Spotify']]
 
 const fmt = (ms: number) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -59,7 +61,7 @@ export default function App() {
       onCreate={() => pb && startEdit({ id: uid(), title: pb.title, artist: pb.artist, body: '', spotifyId: pb.id })} refresh={poll} />
   } else if (tab === 'lib') {
     body = open
-      ? <div><button className="back" onClick={() => setOpen(null)}>‹ Volver</button>
+      ? <div><button className="back" onClick={() => setOpen(null)}><Icon name="back" size={16} />Volver</button>
         <h2 className="songtitle">{open.title}<small>{open.artist}</small></h2>
         <SongView song={open} pb={pb && current?.id === open.id ? pb : null} onChange={s => { save(s); setOpen(s) }} onEdit={() => startEdit(open)} /></div>
       : <LibraryTab songs={songs} logged={logged} onOpen={setOpen} onNew={() => startEdit({ id: uid(), title: '', artist: '', body: '' })} onFromTrack={t => {
@@ -73,10 +75,10 @@ export default function App() {
 
   return (
     <div className="app">
-      <header><span className="logo">Acorde</span>{logged && pb?.playing && <span className="live">● en directo</span>}</header>
+      <header><span className="logo">Acorde</span>{logged && pb?.playing && <span className="live">Reproduciendo</span>}</header>
       <main>{body}</main>
       <nav>{TABS.map(([k, ic, label]) => (
-        <button key={k} className={tab === k && !editing ? 'on' : ''} onClick={() => { setEditing(null); setTab(k); if (k === 'lib') setOpen(null) }}><span>{ic}</span>{label}</button>))}</nav>
+        <button key={k} className={tab === k && !editing ? 'on' : ''} onClick={() => { setEditing(null); setTab(k); if (k === 'lib') setOpen(null) }}><Icon name={ic} size={21} />{label}</button>))}</nav>
     </div>
   )
 }
@@ -99,7 +101,7 @@ function LibraryTab({ songs, logged, onOpen, onNew, onFromTrack }: { songs: Song
             <li key={t.id}>
               {t.cover && <img src={t.cover} alt="" />}
               <div className="grow" onClick={() => onFromTrack(t)}><b>{t.title}</b><span className="muted">{t.artist}</span></div>
-              <button className="pill" onClick={() => sp.play(t.uri).catch(() => alert('Reproducir desde Acorde requiere Spotify Premium y un dispositivo activo. Dale al play en Spotify.'))}>▶</button>
+              <button className="iconbtn" aria-label="Reproducir" onClick={() => sp.play(t.uri).catch(() => alert('Reproducir desde Acorde requiere Spotify Premium y un dispositivo activo. Dale al play en Spotify.'))}><Icon name="play" size={18} /></button>
             </li>))}</ul></>}
       </div>
       <Library songs={songs} onOpen={onOpen} onNew={onNew} />
@@ -121,7 +123,7 @@ function NowPlaying({ logged, pb, err, song, view, setView, onSave, onEdit, goCf
 
   if (!logged) return (
     <div className="panel center hero">
-      <div className="bigicon">♫</div>
+      <div className="bigicon"><Icon name="now" size={44} /></div>
       <h1>Toca lo que escuchas</h1>
       <p className="muted">Conecta tu Spotify y Acorde te muestra los acordes y la letra de la canción que suena, con desplazamiento automático.</p>
       <button className="btn primary" onClick={goCfg}>Conectar Spotify</button>
@@ -130,7 +132,7 @@ function NowPlaying({ logged, pb, err, song, view, setView, onSave, onEdit, goCf
 
   if (!pb) return (
     <div className="panel center">
-      <div className="bigicon">♫</div>
+      <div className="bigicon"><Icon name="now" size={44} /></div>
       <h2>No hay nada sonando</h2>
       <p className="muted">Abre Spotify y dale al play en cualquier dispositivo; aparecerá aquí en unos segundos.</p>
       {err && <p className="error">{err}</p>}
@@ -148,9 +150,9 @@ function NowPlaying({ logged, pb, err, song, view, setView, onSave, onEdit, goCf
           <div className="bar"><i style={{ width: Math.min(100, (pos / pb.durationMs) * 100) + '%' }} /></div>
           <div className="muted small between row"><span>{fmt(pos)}</span><span>{fmt(pb.durationMs)}</span></div></div>
         <div className="ctl">
-          <button onClick={() => sp.previous().then(refresh).catch(() => { })}>⏮</button>
-          <button onClick={() => (pb.playing ? sp.pause() : sp.play()).then(refresh).catch(() => alert('Los controles requieren Spotify Premium.'))}>{pb.playing ? '⏸' : '▶'}</button>
-          <button onClick={() => sp.next().then(refresh).catch(() => { })}>⏭</button>
+          <button aria-label="Anterior" onClick={() => sp.previous().then(refresh).catch(() => { })}><Icon name="prev" size={20} /></button>
+          <button onClick={() => (pb.playing ? sp.pause() : sp.play()).then(refresh).catch(() => alert('Los controles requieren Spotify Premium.'))}><Icon name={pb.playing ? 'pause' : 'play'} size={22} /></button>
+          <button aria-label="Siguiente" onClick={() => sp.next().then(refresh).catch(() => { })}><Icon name="next" size={20} /></button>
         </div>
       </div>
       <div className="seg2">
@@ -159,15 +161,11 @@ function NowPlaying({ logged, pb, err, song, view, setView, onSave, onEdit, goCf
       </div>
       {view === 'chords' ? (song
         ? <SongView song={song} pb={pb} onChange={onSave} onEdit={() => onEdit(song)} />
-        : <div className="panel center">
-          <p>Aún no tienes los acordes de <b>{pb.title}</b>.</p>
-          <button className="btn primary" onClick={onCreate}>Pegar acordes de esta canción</button>
-          <p className="muted small">Pega los acordes que encuentres en cualquier cancionero, y quedan guardados y sincronizados con tu Spotify. Mientras, la pestaña <b>Escuchar</b> detecta acordes en directo.</p>
-        </div>)
+        : <Detector pb={pb} lyrics={lyrics} onSave={onSave} onManual={onCreate} />)
         : <div className="lyrics">
           {lyrics === undefined && <p className="muted">Buscando letra…</p>}
           {lyrics === null && <p className="muted">No hay letra sincronizada para esta canción.</p>}
-          {lyrics?.map((l, i) => <p key={i} ref={el => { if (el && i === ci) el.scrollIntoView({ block: 'center', behavior: 'smooth' }) }} className={i === ci ? 'cur' : ''}>{l.text || '♪'}</p>)}
+          {lyrics?.map((l, i) => <p key={i} ref={el => { if (el && i === ci) el.scrollIntoView({ block: 'center', behavior: 'smooth' }) }} className={i === ci ? 'cur' : ''}>{l.text || '·  ·  ·'}</p>)}
         </div>}
     </div>
   )

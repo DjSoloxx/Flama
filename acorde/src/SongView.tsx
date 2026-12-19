@@ -10,7 +10,6 @@ export function SongView({ song, pb, onChange, onEdit }: Props) {
   const [auto, setAuto] = useState(true)
   const [offset, setOffset] = useState(0) // ajuste fino del auto‑scroll (0‑100 %)
   const [big, setBig] = useState(false)
-  const [pick, setPick] = useState<string | null>(null)
   const box = useRef<HTMLDivElement>(null)
   const shift = (song.transpose ?? 0) - (song.capo ?? 0)
   const lines = useMemo(() => parseSong(song.body), [song.body])
@@ -41,13 +40,13 @@ export function SongView({ song, pb, onChange, onEdit }: Props) {
           <button onClick={() => set({ capo: Math.max(0, (song.capo ?? 0) - 1) })}>−</button>
           <b>{song.capo ?? 0}</b>
           <button onClick={() => set({ capo: Math.min(11, (song.capo ?? 0) + 1) })}>+</button></div>
-        <button className={'pill' + (big ? ' on' : '')} onClick={() => setBig(!big)}>Aa</button>
+        <button className={'pill' + (big ? ' on' : '')} onClick={() => setBig(!big)}>Tamaño</button>
         {pb && <button className={'pill' + (auto ? ' on' : '')} onClick={() => setAuto(!auto)}>Auto‑scroll</button>}
         <button className="pill" onClick={onEdit}>Editar</button>
       </div>
 
-      <div className="diagrams">{chords.map(c => <ChordDiagram key={c} name={c} onClick={() => setPick(c)} />)}</div>
-      {pick && <div className="toast" onClick={() => setPick(null)}>Toca el acorde <b>{pick}</b> — pulsa para cerrar</div>}
+      <div className="diagrams">{chords.map(c => <ChordDiagram key={c} name={c} />)}</div>
+      
 
       <div ref={box} className={'sheet' + (big ? ' big' : '')} onTouchStart={() => setAuto(false)} onWheel={() => setAuto(false)}>
         {lines.map((l, i) =>
